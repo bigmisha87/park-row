@@ -375,10 +375,21 @@ footer p{max-width:46em}
   .rail li{flex:1}
   .rail button{width:100%;min-height:28px;font-size:0} /* the scene names become a progress line */
   .rail button::before,.rail button[aria-current]::before{width:100%;height:3px}
+  .rail button:is(*,.done,[aria-current])::before{background:linear-gradient(var(--photo-lamp),var(--photo-lamp)) 100% 0/calc(var(--f,0)*100%) 100% no-repeat,var(--photo-soft)}
+  .rail button:is(.done,[aria-current]){--f:1}
   .cue,.load-bar{display:none!important}
   .js .load{inset:76px var(--edge) auto auto;gap:2px}
   .js .film .hold{top:72px;bottom:auto;left:var(--edge);translate:none;padding:0 12px}
   .rail button.done::before{width:100%}
+}
+/* a phone held upright: the film is a little lower than the screen, so more of its width fits and the captions sit under Moshe, not on him */
+@media (max-width:760px) and (orientation:portrait){
+  .js .film{--film:72svh}
+  .js .film :is(.reel,.rest){height:var(--film)}
+  .js .film .stage::after{background:linear-gradient(rgb(var(--photo-shade)/.4),transparent 16svh,transparent calc(var(--film) - 13svh),rgb(var(--photo-shade)) var(--film))}
+  .scene-text h2{font-size:var(--t-h3)}
+  .scene-text .lead{margin-top:var(--s1)}
+  .film .hero-title{font-size:var(--t-h1)}
 }
 @media (max-width:760px){
   .bar{gap:var(--s2)}

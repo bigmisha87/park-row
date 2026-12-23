@@ -147,13 +147,15 @@ function drawCine(){
   loadNum.textContent=String(Math.round(p/last*100)).padStart(2,'0');loadBar.style.setProperty('--load',(p/last).toFixed(4));
   cue.classList.toggle('gone',p>.15);
 }
-// The film's stops: [caption on, caption off, the camera is still from, to, where the subject stands across the picture]
-const STOPS=[[0,2.6,0,.8,.5],[3.7,6.3,4.4,5.7,.365],[10.1,12.5,10.7,12,.32],[13.9,16.3,14.5,15.8,.375],[17.9,20.3,18.5,19.8,.37],[23.3,25.6,23.8,25.1,.53],[28.3,29.6,28.9,30,.52]];
+// The film's stops: [caption on, caption off, the camera is still from, to]
+const STOPS=[[0,2.6,0,.8],[3.7,6.3,4.4,5.7],[10.1,12.5,10.7,12],[13.9,16.3,14.5,15.8],[17.9,20.3,18.5,19.8],[23.3,25.6,23.8,25.1],[28.3,29.6,28.9,30]];
 // The frame each stop rests on, and the clip that goes on moving there
 const RESTS=[['tower',0],['street',134],['lobby',287],['library',378],['pool',474],['home',601],['roof',717]].map(([name,n])=>({name,at:(n+.5)/24}));
-let filmP=0,filmStep=()=>false;
+// Where the eye should be, second by second (0 left, 1 right). An upright screen shows only part of the width, so it follows Moshe, also while he walks
+const EYE=[[0,.5],[3,.5],[3.5,.43],[4,.35],[5.8,.355],[6.6,.5],[8.5,.5],[9,.4],[9.5,.38],[10,.25],[10.5,.29],[11,.315],[11.5,.33],[12.2,.335],[12.6,.36],[13,.5],[13.5,.42],[14,.375],[16.1,.373],[16.5,.4],[17,.445],[17.5,.45],[18,.365],[20.4,.367],[21,.52],[22.4,.5],[23,.44],[23.5,.52],[25,.535],[26,.565],[26.6,.5],[27.5,.6],[28,.6],[28.5,.52],[30,.52]];
+let filmP=0,tip=0,filmStep=()=>false;
 if(film){
-  const hold=$('.hold'),LEN=30,keys=STOPS.flatMap((s,i)=>[[s[2],s[4]],[s[3],s[4]],...(STOPS[i+1]?[[(s[3]+STOPS[i+1][2])/2,.5]]:[])]);
+  const hold=$('.hold'),LEN=30,phone=()=>innerWidth<=760;
   // How much scrolling each part of the film takes: a stop gets more room than its seconds, so there is time to read
   const marks=[[0,0]];STOPS.forEach((s,i)=>{const from=marks.at(-1);if(s[2]>from[1])marks.push([from[0]+(s[2]-from[1])*21,s[2]]);marks.push([marks.at(-1)[0]+46,s[3]])});
   const all=marks.at(-1)[0],line=(v,a,b)=>{let k=1;while(k<marks.length-1&&v>marks[k][a])k++;const m=marks[k-1],n=marks[k];return m[b]+(n[b]-m[b])*clamp((v-m[a])/(n[a]-m[a]),0,1)};
@@ -163,15 +165,31 @@ if(film){
   let resting=-1,restY=0,upTo=0,sleep=0,yWas=-1,quiet=false,finger=false;
   const clips=navigator.connection?.saveData?[]:RESTS.map(r=>{
     const v=document.createElement('video');v.className='rest';v.muted=v.loop=v.playsInline=true;v.preload='none';v.tabIndex=-1;v.setAttribute('aria-hidden','true');
-    v.addEventListener('playing',()=>{if(clips[resting]===v)v.classList.add('on');else v.pause()});
+    v.addEventListener('playing',()=>{if(clips[resting]===v){v.classList.add('on');restFrom=restFrom||performance.now();wake()}else v.pause()});
     film.after(v);return v;
   });
   const fetchClip=i=>{const v=clips[i];if(v&&!v.src){v.preload='auto';v.src=`video/stops/${RESTS[i].name}${innerWidth<=760?'-small':''}.mp4`}};
-  const settle=i=>{resting=i;restY=scrollY;fetchClip(i);wake()};
-  const leave=()=>{const v=clips[resting];resting=-1;if(v){v.classList.remove('on');setTimeout(()=>{if(clips[resting]!==v)v.pause()},250)}};
+  // On a phone the tour goes on by itself: one round of the stop's clip, then on to the next stop. The counter and the lines count that round too, so they move whenever the picture does
+  const ROUND=2.5,rounds=RESTS.map(()=>0);
+  let restFrom=0,shownAt=0;
+  const touring=()=>phone()&&!quiet&&resting>=0&&resting<RESTS.length-1;
+  const length=t=>(t+ROUND*RESTS.reduce((n,r,i)=>n+(t<r.at-.3?0:Math.max(rounds[i],clamp((t-r.at)/.3,0,1))),0))/(LEN+ROUND*RESTS.length);
+  const opens=STOPS.map((s,i)=>i?(s[0]+ROUND*i)/(LEN+ROUND*RESTS.length):0).concat(1);
+  const count=()=>{
+    if(!phone()){tip=filmP/last;return t/LEN}
+    RESTS.forEach((r,i)=>{if(t<r.at-.3)rounds[i]=0});
+    const goal=t>LEN-.12&&rounds.at(-1)>.99?1:length(t);
+    shownAt+=(goal-shownAt)*.14;if(Math.abs(goal-shownAt)<.0006)shownAt=goal;
+    const k=Math.min(rail.length-1,opens.findLastIndex(o=>shownAt>=o)),f=(shownAt-opens[k])/(opens[k+1]-opens[k]);
+    rail.forEach((b,i)=>b.style.setProperty('--f',i<k?1:i>k?0:f.toFixed(4)));tip=(k+f)/rail.length;
+    counting=shownAt!==goal;return shownAt;
+  };
+  let counting=false;
+  const settle=i=>{resting=i;restY=scrollY;restFrom=0;fetchClip(i);label();wake()};
+  const leave=()=>{const v=clips[resting];resting=-1;label();if(v){v.classList.remove('on');setTimeout(()=>{if(clips[resting]!==v)v.pause()},250)}};
   const drowse=()=>{
     sleep=0;
-    if(auto||ride||finger||quiet||resting>=0||document.hidden||scrollY>cineSpan()+4)return;
+    if(auto||ride||finger||quiet||menu.open||resting>=0||document.hidden||scrollY>cineSpan()+4)return;
     const near=RESTS.findIndex(r=>Math.abs(r.at-t)<.35);
     if(near>=0){settle(near);return}
     if(film.readyState<2)return;
@@ -183,17 +201,17 @@ if(film){
     const cap=STOPS.findIndex(s=>t>=s[0]&&t<(s[1]<29?s[1]:99)),here=STOPS.findLastIndex(s=>t>=s[0]);
     if(cap!==on){on=cap;scenes.forEach((s,i)=>{s.classList.toggle('is-on',i===on);s.toggleAttribute('inert',i!==on)})}
     if(here!==at){at=here;current(rail,at,'step');rail.forEach((b,i)=>b.classList.toggle('done',i<at));loadState.textContent=states[at];if(clips.length&&film.readyState>1){fetchClip(at);fetchClip(at+1)}}
-    loadNum.textContent=String(Math.round(t/LEN*100)).padStart(2,'0');loadBar.style.setProperty('--load',(t/LEN).toFixed(4));
+    const done=count();loadNum.textContent=String(Math.round(done*100)).padStart(2,'0');loadBar.style.setProperty('--load',(t/LEN).toFixed(4));
     cue.classList.toggle('gone',t>1);
-    const w=innerWidth/innerHeight/(16/9);                        // on an upright screen the picture is cropped, so it follows the subject
-    if(w<1){const k=Math.max(0,keys.findLastIndex(a=>t>=a[0])),a=keys[k],b=keys[k+1]||a,u=b===a?0:clamp((t-a[0])/(b[0]-a[0]),0,1),c=a[1]+(b[1]-a[1])*u*u*(3-2*u);const f=clamp((c-w/2)/(1-w),0,1);cine.style.setProperty('--fx',(f*100).toFixed(2)+'%');cine.style.setProperty('--fn',f.toFixed(4))}
+    const w=film.offsetWidth/film.offsetHeight/(16/9);                        // on an upright screen the picture is cropped, so it follows the subject
+    if(w<1){const k=EYE.findLastIndex(a=>t>=a[0]),a=EYE[k],b=EYE[k+1]||a,u=b===a?0:clamp((t-a[0])/(b[0]-a[0]),0,1),c=a[1]+(b[1]-a[1])*u*u*(3-2*u);const f=clamp((c-w/2)/(1-w),0,1);cine.style.setProperty('--fx',(f*100).toFixed(2)+'%');cine.style.setProperty('--fn',f.toFixed(4))}
   };
-  const label=()=>{hold.classList.toggle('is-on',auto);$('span',hold).textContent=auto?'עצירה':'ניגון אוטומטי'};
+  const label=()=>{const go=auto||touring();if(hold.classList.contains('is-on')===go)return;hold.classList.toggle('is-on',go);$('span',hold).textContent=go?'עצירה':'ניגון אוטומטי'};
   const stop=()=>{if(!auto)return;auto=false;upTo=0;film.pause();label();wake()};
   const roll=()=>{film.currentTime=t;put=yAt(t);auto=true;label();film.play().then(wake).catch(()=>{quiet=true;stop()})};
   const play=()=>{
     stopRide();if(t>LEN-.2||scrollY>cineSpan()+4){t=0;scrollTo(0,0)}
-    leave();quiet=false;upTo=0;scrollTo(0,yAt(t));roll();
+    leave();quiet=false;upTo=phone()?Math.max(0,RESTS.findIndex(r=>r.at>t+.05)):0;scrollTo(0,yAt(t));roll();
   };
   // Called on every frame of the page's loop. Playing: the film leads and the page follows. Otherwise the page leads
   filmStep=(y,k)=>{
@@ -207,14 +225,20 @@ if(film){
       return true;
     }
     const goal=resting>=0?RESTS[resting].at:timeAt(y);t+=(goal-t)*k;if(Math.abs(goal-t)<.004)t=goal;
-    if(y<cine.offsetHeight||k===1)draw();
+    if(y<cine.offsetHeight||k===1)draw();else counting=false;
     if(film.readyState&&!film.seeking&&Math.abs(film.currentTime-t)>.015)film.currentTime=Math.min(t,LEN-.03);
     const busy=t!==goal||film.seeking;
     if(!busy&&resting>=0){const v=clips[resting];if(v&&v.src&&v.paused&&v.readyState>2){v.currentTime=0;v.play().catch(()=>{})}else if(v&&v.readyState<3)v.addEventListener('canplay',wake,{once:true})}
     if(!busy&&resting<0&&!sleep&&clips.length)sleep=setTimeout(drowse,450);
-    return busy;
+    if(!busy&&phone()&&resting>=0&&restFrom){
+      const i=resting,v=clips[i];rounds[i]=Math.max(rounds[i],clamp((performance.now()-restFrom)/1000/(v.duration||5),0,1));
+      if(rounds[i]<1)return true;
+      if(touring()&&!finger&&!ride&&!menu.open&&performance.now()-restFrom>v.duration*1000){leave();upTo=i+1;roll();return true}
+      if(touring())return true;
+    }
+    return busy||counting;
   };
-  hold.addEventListener('click',()=>{if(auto){quiet=true;stop()}else play()});
+  hold.addEventListener('click',()=>{if(auto||touring()){quiet=true;stop();leave();wake()}else play()});
   addEventListener('scroll',()=>{if(!auto&&Math.abs(scrollY-yWas)>2)quiet=false},{passive:true});
   addEventListener('touchstart',()=>{finger=true},{passive:true});
   ['touchend','touchcancel'].forEach(n=>addEventListener(n,()=>{finger=false;wake()},{passive:true}));
@@ -272,7 +296,7 @@ function flyBat(y,k){
   const W=root.clientWidth,w=bat.offsetWidth,phone=W<=760,goal=Math.min(y+innerHeight*.56,docH-60),over=y<cine.offsetHeight-innerHeight*.45;
   batY+=(goal-batY)*(first||calm.matches?1:.11);if(Math.abs(goal-batY)<.5)batY=goal;
   batM+=((over?0:1)-batM)*(first||calm.matches?1:.09);if(Math.abs((over?0:1)-batM)<.004)batM=over?0:1;
-  const a=p/last,from=phone?W-24:W-Math.max(300,W*.24),cx=from+(24-from)*a+(phone?0:24*(1-a)),cy=innerHeight-(phone?40:34)-(film&&!phone?84*Math.exp(-(((cx-W/2)/130)**2)):0)-Math.abs(Math.sin(p*Math.PI))*(phone?10:46);
+  const a=phone&&film?tip:p/last,from=phone?W-24:W-Math.max(300,W*.24),cx=from+(24-from)*a+(phone?0:24*(1-a)),cy=innerHeight-(phone?40:34)-(film&&!phone?84*Math.exp(-(((cx-W/2)/130)**2)):0)-Math.abs(Math.sin(p*Math.PI))*(phone?10:46);
   const nx=cx+(lineX(batY)-cx)*batM,ny=cy+(batY-y-cy)*batM;
   const vx=first?0:nx-batX;batV+=(vx-batV)*.2;batX=nx;
   bat.style.transform=`translate3d(${(nx-w/2).toFixed(1)}px,${(ny-w*.34).toFixed(1)}px,0) rotate(${clamp(batV*2.4,-32,32).toFixed(1)}deg)`;
