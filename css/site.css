@@ -86,6 +86,9 @@ ul,ol,dl{list-style:none;padding:0}
 /* the opening as a film: the scroll moves the camera, or the play button lets it run by itself. The captions come up where the camera stops. Take the class "film" off the section to get the scrolling pictures back */
 .js .film.cine{height:calc(100svh + 780vh)}
 .js .film .reel{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--fx,50%) 45%}
+/* where the film rests, a short clip that starts and ends on the very same frame keeps the place alive */
+.js .film .rest{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--fx,50%) 45%;opacity:0;transition:opacity .15s linear}
+.js .film .rest.on{opacity:1;transition-duration:.5s}
 .film .stage::after{z-index:1;pointer-events:none}
 .js .film .scene{z-index:2;visibility:visible;pointer-events:none}
 .film .scene::after,.js .film .scene img{display:none}
@@ -135,8 +138,12 @@ ul,ol,dl{list-style:none;padding:0}
 
 /* 2. moshe */
 .moshe{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);background:var(--surface)}
+/* every picture has a short clip lying exactly on top of it. the still stays underneath until the clip really plays */
+:is(.moshe,.track,.strip) figure,.drift{position:relative}
+.loop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s linear}
+.loop.on{opacity:1}
 .moshe figure{min-height:100%}
-.moshe figure img{height:100%;object-fit:cover;object-position:12% 40%}
+.moshe figure :is(img,.loop){height:100%;object-fit:cover;object-position:12% 40%}
 .moshe .copy{padding:var(--s6) var(--edge) var(--s6) var(--s5);align-self:center}
 .moshe-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:var(--s4);align-items:start}
 .talk>div{padding-block:14px;border-top:1px solid var(--line)}
@@ -151,7 +158,7 @@ ul,ol,dl{list-style:none;padding:0}
 .figures dd{margin-top:var(--s1);color:var(--muted);line-height:1.4}
 .tall{aspect-ratio:5/7;overflow:hidden;max-width:520px;width:100%;justify-self:end}
 .drift{overflow:hidden}
-.drift img{height:116%;object-fit:cover}
+.drift :is(img,.loop){height:116%;object-fit:cover}
 
 /* 4. the pool */
 .open{position:relative;display:grid;min-height:115vh;align-items:center;padding:16vh var(--edge)}
@@ -177,9 +184,7 @@ ul,ol,dl{list-style:none;padding:0}
 .track{display:flex;gap:clamp(16px,2.6vw,44px);width:max-content;padding-inline:var(--edge)}
 .track li{--h:min(56vh,133vw);width:calc(var(--h)*9/16)}
 .track figure,.track img{height:var(--h);object-fit:cover}
-.track figure{position:relative;overflow:hidden}
-.track .loop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s linear} /* the still stays underneath until the clip really plays */
-.track .loop.on{opacity:1}
+.track figure{overflow:hidden}
 .track time{display:block;margin-top:14px;font:700 var(--t-h3)/1 var(--text);font-variant-numeric:tabular-nums;color:var(--photo-lamp)}
 .track h3{margin-top:10px}
 .track p{margin-top:6px;line-height:1.4;color:var(--photo-ink);text-wrap:pretty}
@@ -275,7 +280,7 @@ ul,ol,dl{list-style:none;padding:0}
 /* the render, with the architect's drawing laid over it line for line. drag to move between them */
 .plan{position:relative;background:#0C1316;color:var(--photo-ink);overflow:hidden;border-radius:var(--r);container-type:inline-size}
 .plan .draft{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
-.plan :is(.draft,.marks,.grip,input,.lit){bottom:auto;height:66.65cqw} /* the picture only, without the caption under it */
+.plan :is(.draft,.marks,.grip,input,.lit),.plan>.loop{bottom:auto;height:66.65cqw} /* the picture only, without the caption under it */
 .plan input{position:absolute;inset:0;z-index:3;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
 html:not(.js) :is(.plan input,.grip,.draft,.ask,.toast){display:none}
 .grip{position:absolute;z-index:2;top:0;bottom:0;left:var(--cut);width:2px;margin-left:-1px;background:var(--photo-lamp)}
@@ -287,7 +292,7 @@ html:not(.js) :is(.plan input,.grip,.draft,.ask,.toast){display:none}
 .marks span{position:absolute;translate:-50% -50%;white-space:nowrap;font-size:var(--t-label);font-weight:600;line-height:1;padding:5px 8px;background:rgb(var(--photo-shade)/.8);border-radius:var(--r)}
 /* the sold floor: dark, seen only through a torch */
 .torch{touch-action:pan-y;cursor:none}
-.torch>img{filter:brightness(.5)}
+.torch>:is(img,.loop){filter:brightness(.5)}
 .torch .lit{position:absolute;inset:0;filter:brightness(2.3);-webkit-mask-image:radial-gradient(circle 17cqw at var(--lx,64%) var(--ly,30%),#000 35%,transparent);mask-image:radial-gradient(circle 17cqw at var(--lx,64%) var(--ly,30%),#000 35%,transparent)}
 .torch .marks span{opacity:0;transition:opacity .4s}
 .torch .marks span.is-on{opacity:1}
@@ -314,7 +319,8 @@ html:not(.js) :is(.plan input,.grip,.draft,.ask,.toast){display:none}
 /* 12. good night */
 .crown{position:relative;display:grid;color:var(--photo-ink);background:rgb(var(--photo-shade))}
 .crown>img{grid-area:1/1;aspect-ratio:16/9;min-height:760px;max-height:max(100svh,760px);object-fit:cover}
-.crown::after{content:"";grid-area:1/1;background:linear-gradient(270deg,rgb(var(--photo-shade)/.8),rgb(var(--photo-shade)/.1) 62%)}
+.crown>.loop{position:relative;grid-area:1/1;height:auto;aspect-ratio:16/9;min-height:760px;max-height:max(100svh,760px)}
+.crown::after{content:"";position:relative;grid-area:1/1;background:linear-gradient(270deg,rgb(var(--photo-shade)/.8),rgb(var(--photo-shade)/.1) 62%)}
 .crown>div{grid-area:1/1;z-index:1;align-self:end;justify-self:start;padding:0 var(--edge) var(--s5)}
 .crown h2{font-size:var(--t-h1);margin-bottom:var(--s3)}
 .crown h2 span{display:block}
@@ -326,7 +332,7 @@ footer p{max-width:46em}
 /* pictures drift and the train line draws itself while you scroll past, where the browser supports it */
 @supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
   .drift{view-timeline-name:--d}
-  .drift img{animation:drift linear both;animation-timeline:--d}
+  .drift :is(img,.loop){animation:drift linear both;animation-timeline:--d}
 }}
 @keyframes drift{from{transform:translateY(0)}to{transform:translateY(-13.7%)}}
 @media (prefers-reduced-motion:reduce){.js .scene *,.night,.rail button::before{transition:none!important}.bat *,.ico,.ico *,.ping{animation:none!important}.ico-wall .waves path{opacity:1}.trail{display:none!important}.world,.route{transition:none!important}}
@@ -398,13 +404,13 @@ footer p{max-width:46em}
   .grip::before{width:36px;height:36px}
   .plan figcaption{position:static;background:#0C1316}
   .specs li{gap:var(--s2)}
-  .crown>img{height:80svh;min-height:520px;aspect-ratio:auto;object-position:42% 50%}
+  .crown>:is(img,.loop){height:80svh;min-height:520px;aspect-ratio:auto;object-position:42% 50%}
   .crown::after{background:linear-gradient(rgb(var(--photo-shade)/.05) 40%,rgb(var(--photo-shade)/.9))}
   .crown>div{padding-bottom:var(--s4)}
   .crown .ask{grid-area:2/1;width:auto;justify-self:stretch;margin:0 var(--edge) var(--s4)}
   footer{flex-direction:column;align-items:flex-start;gap:var(--s2)}
 }
-@media (min-width:1024px) and (max-width:1339px){.moshe-cols{grid-template-columns:minmax(0,1fr)}.moshe figure img{object-position:22% 40%}}
+@media (min-width:1024px) and (max-width:1339px){.moshe-cols{grid-template-columns:minmax(0,1fr)}.moshe figure :is(img,.loop){object-position:22% 40%}}
 @media (max-height:520px){
   .js .load{display:none}
   .js .rail,.js .cue{display:none}
