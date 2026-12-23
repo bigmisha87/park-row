@@ -1,0 +1,413 @@
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg);-webkit-text-size-adjust:100%;scroll-padding-top:72px}
+body{position:relative;background:var(--bg);color:var(--ink);font:400 var(--t-body)/1.6 var(--text);overflow-x:clip}
+img{display:block;width:100%;height:auto}
+a{color:inherit;text-underline-offset:.25em}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+h1,h2,h3{font-family:var(--display);font-weight:700;line-height:.9;text-wrap:balance}
+h2{font-size:var(--t-h2)}
+h3{font-size:var(--t-h3)}
+ul,ol,dl{list-style:none;padding:0}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:3px}
+.skip{position:fixed;inset-inline-start:var(--s2);top:-80px;z-index:20;background:var(--lamp);color:var(--on-lamp);padding:var(--s1) var(--s2)}
+.skip:focus{top:var(--s1)}
+.wrap{padding-inline:var(--edge)}
+.nb{white-space:nowrap}
+.lead{font-size:var(--t-lead);line-height:1.5;max-width:34em;text-wrap:pretty}
+.copy>*+*{margin-top:var(--s3)}
+.copy p{max-width:36em;text-wrap:pretty}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--s3);background:var(--photo-lamp);color:#10191C;font-size:var(--t-small);font-weight:700;text-decoration:none;border-radius:var(--r);white-space:nowrap}
+.btn:hover{text-decoration:underline}
+
+/* top bar: transparent over the opening, solid after it */
+.bar{position:fixed;top:0;inset-inline:0;z-index:10;display:flex;align-items:center;gap:var(--s3);height:72px;padding-inline:var(--edge);background:var(--bg);border-bottom:1px solid var(--line)}
+.js .bar.over{background:linear-gradient(rgb(var(--photo-shade)/.7),transparent);border-bottom:0;color:var(--photo-ink)}
+.brand{display:flex;align-items:center;gap:12px;font:700 var(--t-h3)/1 var(--display);text-decoration:none;direction:ltr;white-space:nowrap;margin-inline-end:auto}
+/* the Wayne mark: the crest alone, or the whole logo. Drawn in the colour of the text around it */
+.defs{position:absolute;width:0;height:0}
+.w,.wayne{display:block;flex:none;fill:currentColor;overflow:visible}
+.w{height:.78em;aspect-ratio:282/218}
+.wayne{aspect-ratio:900/366}
+.wayne.big{width:min(420px,70vw);margin-bottom:var(--s3)}
+.wayne.small{width:132px;color:var(--ink)}
+.menu-open,.lights{display:flex;align-items:center;gap:10px;min-height:44px;font-size:var(--t-small);font-weight:600;white-space:nowrap}
+.menu-open{padding:0}
+.menu-open i{width:26px;height:10px;border-block:2px solid}
+.menu-open:hover,.lights:hover{color:var(--lamp)}
+.over .menu-open:hover,.over .lights:hover{color:var(--photo-lamp)}
+.lights svg{width:18px;height:18px;flex:none}
+.menu{margin:0;inset:0 0 0 auto;width:min(420px,88vw);height:100dvh;max-height:none;border:0;background:var(--surface);color:var(--ink);padding:10px var(--edge) var(--s4)}
+.menu::backdrop{background:rgb(var(--photo-shade)/.7)}
+.menu-close{min-height:44px;padding:0;font-size:var(--t-small);font-weight:600}
+.menu ul{margin-top:var(--s4)}
+.menu li a{display:block;padding-block:14px;border-top:1px solid var(--line);font:700 var(--t-h3)/1 var(--display);text-decoration:none}
+.menu li a:hover{color:var(--lamp)}
+
+/* 1. the opening: one screen that stays put while eight scenes change under the scroll */
+.cine{background:rgb(var(--photo-shade));color:var(--photo-ink)}
+.scene{position:relative;height:100svh;overflow:hidden}
+.scene img{width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+:is(.scene,.film .stage)::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(var(--photo-shade)/.55),transparent 17%),linear-gradient(rgb(var(--photo-shade)/.35),transparent 24%,transparent 48%,rgb(var(--photo-shade)/.86))}
+/* captions are pinned to a point in the picture (--x, --y), so they stay beside Moshe whatever the screen's shape */
+.scene-text{--w:max(100vw,178.7svh);--h:max(100svh,55.96vw);--l:calc(var(--x)*var(--w) - (var(--w) - 100vw)*var(--fn,.5));position:absolute;z-index:2;left:var(--l);top:calc(50svh + (var(--y) - .5)*var(--h));translate:0 -50%;max-width:calc(100vw - var(--edge) - var(--l))}
+:is(.scene-text,.hero-lead)::before{content:"";position:absolute;z-index:-1;inset:-110% -60%;background:radial-gradient(closest-side,rgb(var(--photo-shade)/.58),rgb(var(--photo-shade)/.44) 30%,rgb(var(--photo-shade)/.2) 62%,rgb(var(--photo-shade)/.06) 84%,transparent)}
+.scene-text h2 span{display:block}
+.scene-text .lead{margin-top:var(--s2);max-width:15em}
+.hero-title{position:absolute;inset:0;z-index:3;font-size:var(--t-hero);line-height:.8}
+.hero-title span{position:absolute;top:19%;white-space:nowrap}
+.hero-title span:first-child{right:3.6vw}
+.hero-title span:last-child{left:6vw}
+.hero-lead{position:absolute;z-index:2;right:3.6vw;top:calc(19% + var(--t-hero)*.95);max-width:min(18em,30vw)}
+.rail,.cue,.load,.load-bar,.reel,.hold{display:none}
+.js .cine{height:calc(100svh + 7*60vh)}
+.js .stage{position:sticky;top:0;height:100svh;overflow:hidden}
+.js .scene{position:absolute;inset:0;visibility:hidden}
+.js .scene img{will-change:transform}
+.js .scene.is-near{visibility:visible}
+.js .scene:first-child{visibility:visible}
+.js .scene :is(.scene-text,.hero-title,.hero-lead){opacity:0;transform:translateY(22px);transition:opacity .28s,transform .28s;pointer-events:none}
+.js .scene.is-on :is(.scene-text,.hero-title,.hero-lead){opacity:1;transform:none;transition:opacity .55s .08s,transform .7s cubic-bezier(.2,.7,.2,1) .08s;pointer-events:auto}
+.js .rail{position:absolute;z-index:3;left:var(--edge);top:50%;transform:translateY(-34%);display:grid;direction:ltr}
+.rail button{direction:ltr;display:flex;align-items:center;gap:12px;min-height:36px;padding:0;font-size:var(--t-small);color:var(--photo-soft);text-shadow:0 0 10px rgb(var(--photo-shade)),0 1px 2px rgb(var(--photo-shade))}
+.rail button::before{content:"";width:20px;height:2px;background:currentColor;transition:width .35s}
+.rail button:hover{color:var(--photo-ink)}
+.rail button[aria-current]{color:var(--photo-ink);font-weight:700}
+.rail button[aria-current]::before{width:46px;background:var(--photo-lamp)}
+.js .cue{position:absolute;z-index:3;display:block;bottom:20px;left:50%;transform:translateX(-50%);font-size:var(--t-small);transition:opacity .3s}
+.cue.gone{opacity:0}
+
+.rail button.done::before{background:var(--photo-lamp);width:30px}
+/* the check-in counter: 0 to 100 percent along the opening */
+.js .load{position:absolute;z-index:3;right:var(--edge);bottom:26px;display:grid;gap:4px;text-shadow:0 0 14px rgb(var(--photo-shade))}
+.load b{font:700 var(--t-figure)/1 var(--text);font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
+.load-state{font-size:var(--t-small);color:var(--photo-soft)}
+.js .load-bar{position:absolute;z-index:3;display:block;inset:auto 0 0;height:4px;background:var(--photo-lamp);transform:scaleX(var(--load,0));transform-origin:100% 50%}
+
+/* the opening as a film: the scroll moves the camera, or the play button lets it run by itself. The captions come up where the camera stops. Take the class "film" off the section to get the scrolling pictures back */
+.js .film.cine{height:calc(100svh + 780vh)}
+.js .film .reel{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--fx,50%) 45%}
+.film .stage::after{z-index:1;pointer-events:none}
+.js .film .scene{z-index:2;visibility:visible;pointer-events:none}
+.film .scene::after,.js .film .scene img{display:none}
+.js .film .hold{position:absolute;z-index:3;display:flex;align-items:center;gap:10px;left:50%;bottom:50px;translate:-50% 0;min-height:44px;padding:0 18px;border:1px solid rgb(var(--photo-shade)/.2);border-radius:var(--r);background:rgb(var(--photo-shade)/.62);color:var(--photo-ink);font-size:var(--t-small);font-weight:600;white-space:nowrap}
+.film .hold i{width:12px;height:14px;background:var(--photo-lamp);clip-path:polygon(0 0,100% 50%,100% 50%,0 100%)}
+.film .hold.is-on i{clip-path:polygon(0 0,34% 0,34% 100%,66% 100%,66% 0,100% 0,100% 100%,0 100%)}
+.film .hold:hover{background:rgb(var(--photo-shade)/.85);color:var(--photo-lamp)}
+@media (min-width:761px) and (orientation:landscape){.js .film .rail{transform:translateY(-11%)}}
+
+/* the bat that follows the visitor, and the line it leaves behind */
+.bat,.trail{display:none;pointer-events:none}
+.js .bat{display:block;position:fixed;z-index:9;left:0;top:0;width:clamp(24px,4.4vw,64px);will-change:transform}
+.bat svg{display:block;width:100%;overflow:visible;fill:var(--photo-lamp);stroke:#10191C;stroke-width:2.5;paint-order:stroke}
+.bat .fly,.bat .hang{transition:opacity .2s,transform .45s cubic-bezier(.3,1.5,.5,1)}
+.bat .wing{animation:flap .17s ease-in-out infinite alternate}
+.bat .hang{opacity:0;transform:rotate(180deg)}
+.bat .hang path+path{fill:none;stroke:#10191C;stroke-width:2.5}
+.bat.rest .fly{opacity:0;transform:rotate(180deg) scale(.5)}
+.bat.rest .hang{opacity:1;transform:none}
+@keyframes flap{from{transform:skewY(16deg)}to{transform:scaleX(.72) skewY(-24deg)}}
+.js .trail{display:block;position:absolute;z-index:4;inset:0 0 auto;overflow:hidden}
+.trail svg{display:block;width:100%;height:100%}
+.trail path{fill:none;stroke:var(--lamp);stroke-width:2;stroke-dasharray:1 9;stroke-linecap:round}
+.toast{position:fixed;z-index:15;bottom:var(--s3);left:50%;translate:-50% 0;width:max-content;max-width:calc(100vw - 2*var(--edge));padding:12px var(--s3);background:var(--ink);color:var(--bg);font-size:var(--t-small);font-weight:600;border-radius:var(--r);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.toast.is-on{opacity:1;visibility:visible}
+
+/* forms: beside Moshe and at the end */
+.ask{background:var(--bg);color:var(--ink);padding:var(--s3);border-top:4px solid var(--lamp)}
+.ask>*+*{margin-top:var(--s2)}
+.ask>h3+p{margin-top:var(--s1);line-height:1.4}
+.field label,.ask legend{display:block;font-size:var(--t-small);font-weight:600;padding:0;margin-bottom:6px}
+.ask :is(input:not([type=radio]),select){width:100%;min-height:48px;padding:0 14px;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--muted);border-radius:var(--r)}
+.ask input[dir=ltr]{text-align:right}
+.ask :is(input,select):focus{outline:3px solid var(--lamp);outline-offset:0;border-color:transparent}
+.ask [aria-invalid=true]{border-color:var(--lamp);border-width:2px}
+.field small{display:block;margin-top:4px;font-size:var(--t-label);line-height:1.4;color:var(--muted)}
+.field .err{color:var(--lamp);font-weight:600}
+.field small:empty,.field:has([aria-invalid=true]) .hint{display:none}
+.ask fieldset{border:0;padding:0;display:flex;flex-wrap:wrap;gap:var(--s1)}
+.ask fieldset label{position:relative;flex:1}
+.ask fieldset input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.ask fieldset span{display:grid;place-items:center;min-height:44px;padding-inline:10px;border:1px solid var(--muted);border-radius:var(--r);font-size:var(--t-small);white-space:nowrap}
+.ask fieldset :checked+span{background:var(--lamp);border-color:var(--lamp);color:var(--on-lamp);font-weight:700}
+.ask fieldset :focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
+.ask .btn{width:100%;justify-content:center;min-height:52px}
+.ask.sent h3{outline:0}
+
+/* 2. moshe */
+.moshe{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);background:var(--surface)}
+.moshe figure{min-height:100%}
+.moshe figure img{height:100%;object-fit:cover;object-position:12% 40%}
+.moshe .copy{padding:var(--s6) var(--edge) var(--s6) var(--s5);align-self:center}
+.moshe-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:var(--s4);align-items:start}
+.talk>div{padding-block:14px;border-top:1px solid var(--line)}
+.talk dt{color:var(--muted)}
+.talk dd{font-size:var(--t-lead);font-weight:600;line-height:1.4}
+
+/* 3. the street, with the tower standing beside it */
+.intro{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(40px,7vw,130px);align-items:center;padding-block:var(--s6)}
+.figures{display:flex;flex-wrap:wrap;gap:var(--s3) clamp(32px,4vw,64px);padding-top:var(--s2)}
+.figures div{display:flex;flex-direction:column;max-width:9.5em}
+.figures dt,.far b{font:700 var(--t-figure)/1 var(--text);font-variant-numeric:tabular-nums;color:var(--lamp)}
+.figures dd{margin-top:var(--s1);color:var(--muted);line-height:1.4}
+.tall{aspect-ratio:5/7;overflow:hidden;max-width:520px;width:100%;justify-self:end}
+.drift{overflow:hidden}
+.drift img{height:116%;object-fit:cover}
+
+/* 4. the pool */
+.open{position:relative;display:grid;min-height:115vh;align-items:center;padding:16vh var(--edge)}
+.open figure{position:absolute;inset:0}
+.open-card{position:relative;max-width:560px;justify-self:start;background:var(--surface);padding:clamp(28px,3.4vw,52px)}
+
+/* 5. a band that moves with the scroll */
+.band{background:var(--lamp);color:var(--on-lamp);overflow:hidden;padding-block:18px}
+.band div{display:flex;align-items:center;gap:var(--s4);width:max-content;font:700 var(--t-h2)/1 var(--display);white-space:nowrap}
+.band .w{height:.62em}
+
+/* 6. the night: pinned, moves sideways while the page scrolls down. always dark */
+.night{background:#35283A;color:var(--photo-ink);transition:background-color .5s linear}
+.pin{padding-block:var(--s5)}
+.night-head{display:flex;justify-content:space-between;align-items:end;gap:var(--s2) var(--s5);flex-wrap:wrap}
+.hours{display:flex;overflow-x:auto;scrollbar-width:none}
+.hours::-webkit-scrollbar{display:none}
+.hours button{flex:none;min-width:64px;min-height:44px;padding:0 4px;border-top:3px solid var(--photo-line);font-size:var(--t-small);font-weight:600;font-variant-numeric:tabular-nums;color:var(--photo-soft)}
+.hours button:hover{color:var(--photo-ink)}
+.hours button[aria-current]{color:var(--photo-lamp);border-color:var(--photo-lamp)}
+.hours button:focus-visible{outline-offset:-3px}
+.window{overflow-x:auto;margin-top:var(--s3)}
+.track{display:flex;gap:clamp(16px,2.6vw,44px);width:max-content;padding-inline:var(--edge)}
+.track li{--h:min(56vh,133vw);width:calc(var(--h)*9/16)}
+.track figure,.track img{height:var(--h);object-fit:cover}
+.track figure{position:relative;overflow:hidden}
+.track .loop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s linear} /* the still stays underneath until the clip really plays */
+.track .loop.on{opacity:1}
+.track time{display:block;margin-top:14px;font:700 var(--t-h3)/1 var(--text);font-variant-numeric:tabular-nums;color:var(--photo-lamp)}
+.track h3{margin-top:10px}
+.track p{margin-top:6px;line-height:1.4;color:var(--photo-ink);text-wrap:pretty}
+.moves .pin{position:sticky;top:0;height:100svh;padding-block:92px 20px;display:flex;flex-direction:column;overflow:hidden}
+.moves .window{overflow:visible;flex:1;min-height:0;display:flex;align-items:center;margin-top:var(--s2)}
+.moves .track{will-change:transform}
+.moves .track li{--h:calc(100svh - 448px)}
+@media (max-height:820px){.moves h2{font-size:var(--t-h3)}.moves .track li{--h:calc(100svh - 408px);min-width:230px}.moves .track img{width:auto;aspect-ratio:9/16}}
+
+/* 7. the floor nobody mentions */
+.seventh{display:grid;justify-items:center;text-align:center;gap:var(--s3);padding-block:var(--s6)}
+.seventh h2{font-size:var(--t-h1)}
+.seventh .lead{max-width:26em;text-wrap:balance}
+
+/* 8. the map: a night city seen from above, always dark. the panel sits on the river */
+.city{position:relative;display:grid;align-items:center;aspect-ratio:16/9;min-height:680px;width:100%;overflow:hidden;background:rgb(var(--photo-shade));color:var(--photo-ink)}
+.map{position:absolute;inset:0;direction:ltr}
+.world{position:absolute;left:0;top:0;height:100%;aspect-ratio:16/9;transition:transform 1.2s cubic-bezier(.3,0,.1,1),transform-origin 1.2s cubic-bezier(.3,0,.1,1);transform-origin:var(--ox,40%) var(--oy,50%);transform:scale(var(--zoom,1))}
+.world img,.world svg{position:absolute;inset:0;width:100%;height:100%}
+.map::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(270deg,rgb(var(--photo-shade)/.94) 12%,rgb(var(--photo-shade)/.72) 30%,transparent 46%),linear-gradient(rgb(var(--photo-shade)/.6),transparent 16%,transparent 86%,rgb(var(--photo-shade)/.7))}
+.route{fill:none;stroke:var(--photo-ink);stroke-width:4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;filter:drop-shadow(0 0 5px rgb(var(--photo-shade)))}
+.route.is-on{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset 1.3s .25s ease-in-out}
+.train{fill:#FFF3DC;filter:drop-shadow(0 0 7px var(--photo-lamp)) drop-shadow(0 0 3px var(--photo-lamp))}
+.ping{fill:none;stroke:var(--photo-lamp);stroke-width:3;transform-box:fill-box;transform-origin:center;transform:scale(1,.5);animation:ping 3.6s ease-out infinite}
+.ping+.ping{animation-delay:1.8s}
+@keyframes ping{from{transform:scale(.5,.25);opacity:.9}to{transform:scale(2.6,1.3);opacity:0}}
+.pin-mark{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;color:var(--photo-ink)}
+.pin-mark i{position:absolute;inset:14px;border:3px solid var(--photo-ink);background:rgb(var(--photo-shade));rotate:45deg;transition:scale .3s,background .3s}
+.pin-mark .w{position:absolute;inset:6px;width:32px;height:auto;margin:auto;filter:drop-shadow(0 0 5px rgb(var(--photo-shade))) drop-shadow(0 0 2px rgb(var(--photo-shade)));transition:scale .3s}
+.pin-mark.is-on .w{color:var(--photo-lamp);scale:1.3}
+.pin-mark:hover .w{scale:1.25}
+.pin-mark span,.here span{position:absolute;white-space:nowrap;font-size:var(--t-small);font-weight:600;line-height:1;padding:6px 10px;background:rgb(var(--photo-shade)/.82);border-radius:var(--r);direction:rtl}
+.pin-mark span{left:38px;top:8px}
+.pin-mark[data-place=wayne] span{left:auto;right:48px}
+.pin-mark:hover i{scale:1.25}
+.pin-mark.is-on i{background:var(--photo-lamp);border-color:var(--photo-lamp);scale:1.3}
+.pin-mark.is-on span{background:var(--photo-lamp);color:#10191C}
+.here{position:absolute;left:38.6%;top:33%}
+.here span{translate:-50% -100%;direction:ltr;font:700 var(--t-h3)/1 var(--display);color:var(--photo-lamp);padding:4px 12px}
+.city .copy{position:relative;z-index:1;width:min(33vw,440px);margin-inline-start:var(--edge);padding-block:calc(64px + var(--s3)) var(--s4)}
+.city .copy>*+*{margin-top:var(--s2)}
+.far{display:flex;align-items:center;gap:var(--s2);line-height:1.4}
+.far b{font-size:var(--t-h1);color:var(--photo-lamp);min-width:.6em}
+.far-name{font-weight:700}
+.far-line{min-height:3.2em;color:var(--photo-soft)}
+.near button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;padding:0 12px;border-top:1px solid var(--photo-line);text-align:start}
+.near b{font-weight:400;color:var(--photo-soft);font-variant-numeric:tabular-nums}
+.near button:hover{background:rgb(241 244 242/.08)}
+.near button[aria-pressed=true]{background:var(--photo-lamp);color:#10191C;font-weight:700}
+.near button[aria-pressed=true] b{color:inherit}
+.city .note{color:var(--photo-soft)}
+
+/* 9. the lobby */
+.design{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+.design figure{align-self:stretch;min-height:100vh;position:relative}
+.design img{position:absolute;inset:0}
+.design .copy{padding:var(--s6) var(--edge) var(--s6) var(--s5)}
+.specs li{display:grid;grid-template-columns:80px 1fr;gap:var(--s3);align-items:center;padding-block:var(--s2);border-top:1px solid var(--line)}
+.specs :is(b,span){display:block;line-height:1.35}
+.specs span{color:var(--muted)}
+.ico{width:80px;height:80px;overflow:visible}
+.ico .hot{color:var(--lamp);stroke:var(--lamp)}
+.ico .tash{fill:currentColor}
+.ico .eyes{fill:currentColor;transform-origin:36px 43px;animation:blink 4.2s infinite}
+@keyframes blink{0%,91%,97%,100%{transform:none}94%{transform:scaleY(.08)}}
+.ico-guard{transform-origin:50% 100%;animation:nod 8.4s infinite}
+@keyframes nod{0%,60%,80%,100%{transform:none}66%,72%{transform:rotate(-5deg) translateY(2px)}}
+.ico-lift rect{fill:var(--bg)}
+.ico-lift .fast{fill:var(--lamp);animation:lift 2.6s cubic-bezier(.8,0,.1,1) infinite alternate}
+.ico-lift rect:nth-of-type(2){animation:lift2 7s ease-in-out infinite alternate}
+.ico-lift rect:nth-of-type(4){animation:lift2 9s ease-in-out infinite alternate-reverse}
+@keyframes lift{from,12%{transform:none}88%,to{transform:translateY(-38px)}}
+@keyframes lift2{from{transform:translateY(-8px)}to{transform:translateY(16px)}}
+.ico-ramp .shut{animation:shut 6s infinite}
+.ico-ramp .car{animation:car 6s infinite}
+@keyframes shut{0%,8%,92%,100%{transform:none;opacity:1}22%,76%{transform:translateY(-14px);opacity:0}}
+@keyframes car{0%,24%{transform:translateX(-52px);opacity:0}34%{opacity:1}50%,74%{transform:none;opacity:1}88%,100%{transform:none;opacity:0}}
+.ico-wall .waves path{opacity:0;animation:wave 2.8s infinite}
+.ico-wall .waves path:nth-child(2){animation-delay:.25s}
+.ico-wall .waves path:nth-child(3){animation-delay:.5s}
+@keyframes wave{0%{opacity:0;transform:translateX(-5px)}25%{opacity:1;transform:none}50%,100%{opacity:0;transform:translateX(-4px)}}
+
+/* 10. the flats */
+.homes{padding-block:var(--s6)}
+.homes>h2{max-width:11em}
+.tabs{display:flex;gap:var(--s3);overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);margin-top:var(--s4)}
+.tabs button{flex:none;padding:0;min-height:56px;border-bottom:4px solid transparent;font:700 var(--t-h3)/1 var(--display);color:var(--muted)}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--lamp)}
+.tabs button:focus-visible{outline-offset:-3px}
+.flat{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,4fr);gap:clamp(32px,4vw,64px);align-items:center;padding-top:var(--s4)}
+.js .flat:not(.is-on){display:none}
+/* the render, with the architect's drawing laid over it line for line. drag to move between them */
+.plan{position:relative;background:#0C1316;color:var(--photo-ink);overflow:hidden;border-radius:var(--r);container-type:inline-size}
+.plan .draft{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+.plan :is(.draft,.marks,.grip,input,.lit){bottom:auto;height:66.65cqw} /* the picture only, without the caption under it */
+.plan input{position:absolute;inset:0;z-index:3;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+html:not(.js) :is(.plan input,.grip,.draft,.ask,.toast){display:none}
+.grip{position:absolute;z-index:2;top:0;bottom:0;left:var(--cut);width:2px;margin-left:-1px;background:var(--photo-lamp)}
+.grip::before{content:"";position:absolute;top:50%;left:50%;width:46px;height:46px;translate:-50% -50%;border-radius:50%;background:var(--photo-lamp)}
+.grip::after{content:"";position:absolute;top:50%;left:50%;width:22px;height:10px;translate:-50% -50%;background:#10191C;clip-path:polygon(0 50%,36% 0,36% 100%,0 50%,64% 100%,64% 0,100% 50%,64% 100%,36% 100%)}
+.plan input:focus-visible~.grip::before{outline:3px solid var(--photo-ink);outline-offset:3px}
+.plan figcaption{position:absolute;z-index:2;inset:auto 0 0;display:flex;justify-content:space-between;gap:var(--s2);padding:10px var(--s2);font-size:var(--t-label);color:var(--photo-soft);pointer-events:none}
+.marks{position:absolute;inset:0;z-index:1;counter-reset:m;pointer-events:none}
+.marks span{position:absolute;translate:-50% -50%;white-space:nowrap;font-size:var(--t-label);font-weight:600;line-height:1;padding:5px 8px;background:rgb(var(--photo-shade)/.8);border-radius:var(--r)}
+/* the sold floor: dark, seen only through a torch */
+.torch{touch-action:pan-y;cursor:none}
+.torch>img{filter:brightness(.5)}
+.torch .lit{position:absolute;inset:0;filter:brightness(2.3);-webkit-mask-image:radial-gradient(circle 17cqw at var(--lx,64%) var(--ly,30%),#000 35%,transparent);mask-image:radial-gradient(circle 17cqw at var(--lx,64%) var(--ly,30%),#000 35%,transparent)}
+.torch .marks span{opacity:0;transition:opacity .4s}
+.torch .marks span.is-on{opacity:1}
+.rooms{counter-reset:r}
+.rooms li{display:flex;justify-content:space-between;gap:var(--s2);padding-block:6px;border-top:1px solid var(--line);font-size:var(--t-small)}
+.rooms b{font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+.rooms{margin-top:var(--s2)}
+.flat-facts .btn{margin-top:var(--s3)}
+.flat-facts dl{display:flex;gap:var(--s5);margin-block:var(--s2)}
+.flat-facts dl div{display:flex;flex-direction:column-reverse}
+.flat-facts dd{font:700 var(--t-figure)/1 var(--text);font-variant-numeric:tabular-nums}
+.flat-facts dt{color:var(--muted)}
+.sold{font:700 var(--t-figure)/1 var(--text);color:var(--lamp);margin-block:var(--s3)}
+.sold~p:not(.note){margin-top:var(--s1)}
+.note{font-size:var(--t-label);color:var(--muted);margin-top:var(--s2)}
+.mood{aspect-ratio:21/9}
+
+/* 11. the developer */
+.people{display:grid;justify-items:center;text-align:center;gap:var(--s3);padding-block:var(--s6)}
+.people p{max-width:34em;text-wrap:balance}
+.strip{display:grid;grid-template-columns:2fr 1fr 1fr;gap:var(--s2);width:100%;margin-top:var(--s4)}
+.strip img{height:clamp(260px,36vw,560px);object-fit:cover}
+
+/* 12. good night */
+.crown{position:relative;display:grid;color:var(--photo-ink);background:rgb(var(--photo-shade))}
+.crown>img{grid-area:1/1;aspect-ratio:16/9;min-height:760px;max-height:max(100svh,760px);object-fit:cover}
+.crown::after{content:"";grid-area:1/1;background:linear-gradient(270deg,rgb(var(--photo-shade)/.8),rgb(var(--photo-shade)/.1) 62%)}
+.crown>div{grid-area:1/1;z-index:1;align-self:end;justify-self:start;padding:0 var(--edge) var(--s5)}
+.crown h2{font-size:var(--t-h1);margin-bottom:var(--s3)}
+.crown h2 span{display:block}
+.crown .again{display:inline-block;padding-block:10px}
+.crown .ask{grid-area:1/1;z-index:1;align-self:end;justify-self:end;width:min(400px,34vw);margin:0 var(--edge) var(--s5)}
+footer{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);padding-block:var(--s4);font-size:var(--t-label);color:var(--muted)}
+footer p{max-width:46em}
+
+/* pictures drift and the train line draws itself while you scroll past, where the browser supports it */
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+  .drift{view-timeline-name:--d}
+  .drift img{animation:drift linear both;animation-timeline:--d}
+}}
+@keyframes drift{from{transform:translateY(0)}to{transform:translateY(-13.7%)}}
+@media (prefers-reduced-motion:reduce){.js .scene *,.night,.rail button::before{transition:none!important}.bat *,.ico,.ico *,.ping{animation:none!important}.ico-wall .waves path{opacity:1}.trail{display:none!important}.world,.route{transition:none!important}}
+
+/* the map moves above its text before the pins reach the panel */
+@media (max-width:1199px){
+  .city{aspect-ratio:auto;min-height:0;display:block}
+  .map{position:relative;height:var(--mh)}
+  .city{--mw:max(100vw,900px);--mh:calc(var(--mw)*9/16)}
+  .world{width:var(--mw);height:var(--mh);transform:translateX(clamp(100vw - var(--mw),50vw - var(--mid,.48)*var(--mw),0px));transform-origin:0 0}
+  .map::after{background:linear-gradient(rgb(var(--photo-shade)/.5),transparent 14%,transparent 82%,rgb(var(--photo-shade)))}
+  .city .copy{width:auto;margin:0;padding:var(--s3) var(--edge) var(--s5)}
+  .far-line{min-height:0}
+  .here{top:76%}
+}
+/* the last picture: no room for the title beside the form, so the form moves under the picture */
+@media (min-width:761px) and (max-width:1249px){
+  .crown .ask{grid-area:2/1;justify-self:center;width:min(560px,100% - 2*var(--edge));margin:var(--s4) var(--edge) var(--s5)}
+}
+@media (max-width:1023px){
+  .moshe,.intro,.design,.flat{grid-template-columns:minmax(0,1fr)}
+  .moshe .copy,.design .copy{padding:var(--s4) var(--edge) var(--s5)}
+  .moshe figure img{aspect-ratio:4/5;max-height:80svh}
+  .tall{justify-self:center}
+  .moshe-cols{grid-template-columns:minmax(0,1fr) minmax(0,340px)}
+  .design figure{min-height:0;aspect-ratio:4/3}
+  .flat{gap:var(--s3)}
+}
+/* the opening on any upright screen, phone or tablet */
+@media (max-width:760px),(max-width:1100px) and (orientation:portrait){
+  .scene img{object-position:var(--focus) 50%}
+  :is(.scene,.film .stage)::after{background:linear-gradient(rgb(var(--photo-shade)/.4),transparent 22%,transparent 40%,rgb(var(--photo-shade)/.94) 88%)}
+  .scene-text{left:var(--edge);right:var(--edge);top:auto;bottom:64px;translate:none;max-width:none}
+  :is(.scene-text,.hero-lead)::before{display:none}
+  .scene-text .lead{max-width:26em}
+  .hero-title{inset:auto var(--edge) 190px}
+  .hero-title span{position:static;display:block}
+  .hero-lead{inset:auto var(--edge) 64px;max-width:23em}
+  .js .rail{inset:auto var(--edge) 26px;transform:none;display:flex;gap:6px;direction:rtl}
+  .rail li{flex:1}
+  .rail button{width:100%;min-height:28px;font-size:0} /* the scene names become a progress line */
+  .rail button::before,.rail button[aria-current]::before{width:100%;height:3px}
+  .cue,.load-bar{display:none!important}
+  .js .load{inset:76px var(--edge) auto auto;gap:2px}
+  .js .film .hold{top:72px;bottom:auto;left:var(--edge);translate:none;padding:0 12px}
+  .rail button.done::before{width:100%}
+}
+@media (max-width:760px){
+  .bar{gap:var(--s2)}
+  .bar .btn,.menu-open span,.lights span{display:none}
+  .menu-open,.lights{min-width:44px;justify-content:center}
+  .menu-open{justify-content:flex-start}
+  .open{padding:62svh var(--edge) var(--s4);min-height:0}
+  .open figure{bottom:auto;height:78svh}
+  .night-head{gap:var(--s1)}
+  .hours{width:100%}
+  .moves .pin{padding-block:76px 16px}
+  .moves .window{align-items:flex-start}
+  .moves .track li{--h:min(calc(100svh - 456px),133vw);width:max(calc(var(--h)*9/16),210px)}
+  .mood{aspect-ratio:4/3}
+  .strip{grid-template-columns:1fr 1fr}
+  .strip figure:first-child{grid-column:1/-1}
+  .moshe-cols{grid-template-columns:minmax(0,1fr)}
+  .marks span{font-size:0;padding:0;min-width:22px;height:22px;display:grid;place-items:center} /* names become numbers, matching the list under the plan */
+  .plan:not(.torch) .marks span::before{counter-increment:m;content:counter(m);font-size:var(--t-label)}
+  .torch .marks span{font-size:var(--t-label);padding:0 8px}
+  .rooms li::before{counter-increment:r;content:counter(r);min-width:1.4em;font-weight:700;color:var(--lamp)}
+  .rooms li b{margin-inline-start:auto}
+  .grip::before{width:36px;height:36px}
+  .plan figcaption{position:static;background:#0C1316}
+  .specs li{gap:var(--s2)}
+  .crown>img{height:80svh;min-height:520px;aspect-ratio:auto;object-position:42% 50%}
+  .crown::after{background:linear-gradient(rgb(var(--photo-shade)/.05) 40%,rgb(var(--photo-shade)/.9))}
+  .crown>div{padding-bottom:var(--s4)}
+  .crown .ask{grid-area:2/1;width:auto;justify-self:stretch;margin:0 var(--edge) var(--s4)}
+  footer{flex-direction:column;align-items:flex-start;gap:var(--s2)}
+}
+@media (min-width:1024px) and (max-width:1339px){.moshe-cols{grid-template-columns:minmax(0,1fr)}.moshe figure img{object-position:22% 40%}}
+@media (max-height:520px){
+  .js .load{display:none}
+  .js .rail,.js .cue{display:none}
+  .hero-title span{top:22%}
+}
+@media (max-width:760px) and (max-height:820px){.moves .track li{--h:calc(100svh - 408px)}}

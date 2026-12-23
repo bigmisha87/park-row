@@ -1,0 +1,41 @@
+/* Park Row design system. Every colour, font, size and space on the site comes from here. */
+@font-face{font-family:"Karantina";src:url("../fonts/Karantina-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Assistant";src:url("../fonts/Assistant-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Assistant";src:url("../fonts/Assistant-SemiBold.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Assistant";src:url("../fonts/Assistant-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+
+:root{
+  color-scheme:dark;
+  /* page colours, flip with the theme */
+  --bg:#0C1316; --surface:#142025; --line:#2A3C43; --muted:#A3B5B6; --ink:#E6ECE9;
+  --lamp:#F2A33A; --patina:#74BBA6; --on-lamp:#10191C;
+  /* colours that sit on photographs, never flip */
+  --photo-ink:#F1F4F2; --photo-soft:#CBD5D4; --photo-line:rgb(241 244 242/.28); --photo-lamp:#F2A33A; --photo-shade:12 19 22;
+
+  --display:"Karantina","Assistant",Arial,sans-serif;
+  --text:"Assistant","Segoe UI",Arial,sans-serif;
+
+  /* type scale: nine sizes. Karantina never below 36px */
+  --t-hero:clamp(108px,15.4vw,320px);
+  --t-h1:clamp(66px,9.2vw,156px);
+  --t-h2:clamp(54px,6.2vw,102px);
+  --t-h3:42px;
+  --t-figure:clamp(46px,5.2vw,82px);
+  --t-lead:clamp(23px,1.95vw,30px);
+  --t-body:clamp(20px,1.45vw,22px);
+  --t-small:clamp(18px,1.25vw,19px);
+  --t-label:clamp(16px,1.1vw,17px);
+
+  --s1:8px; --s2:16px; --s3:24px; --s4:40px; --s5:64px; --s6:clamp(88px,11vw,176px);
+  --edge:clamp(20px,5.2vw,96px);
+  --r:3px;
+
+  /* read by the design-system page */
+  --use-hero:"הכותרת בראש האתר"; --use-h1:"כותרת הסיום, והקומה השביעית"; --use-h2:"כותרות המקטעים, וכותרות הסצנות בפתיחה"; --use-h3:"שם הפרויקט, התפריט, שמות הדירות והפעילויות";
+  --use-figure:"המספרים הגדולים, אחוזי הטעינה ושעות הלילה"; --use-lead:"פסקת פתיחה ותשובות של משה"; --use-body:"טקסט רגיל"; --use-small:"כפתורים, תפריט ושורות משנה"; --use-label:"הערות, רמזים בטפסים ושמות החדרים על התוכניות";
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#DCE4E3; --surface:#ECF1F0; --line:#B3C2C3; --muted:#43565A; --ink:#10191C;
+  --lamp:#8A5000; --patina:#17604E; --on-lamp:#FFFFFF;
+}
