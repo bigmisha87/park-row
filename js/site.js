@@ -155,7 +155,7 @@ const RESTS=[['tower',0],['street',134],['lobby',287],['library',378],['pool',47
 const EYE=[[0,.5],[3,.5],[3.5,.43],[4,.35],[5.8,.355],[6.6,.5],[8.5,.5],[9,.4],[9.5,.38],[10,.25],[10.5,.29],[11,.315],[11.5,.33],[12.2,.335],[12.6,.36],[13,.5],[13.5,.42],[14,.375],[16.1,.373],[16.5,.4],[17,.445],[17.5,.45],[18,.365],[20.4,.367],[21,.52],[22.4,.5],[23,.44],[23.5,.52],[25,.535],[26,.565],[26.6,.5],[27.5,.6],[28,.6],[28.5,.52],[30,.52]];
 let filmP=0,tip=0,filmStep=()=>false;
 if(film){
-  const hold=$('.hold'),LEN=30,phone=()=>innerWidth<=760;
+  const hold=$('.hold'),LEN=30,upright=matchMedia('(max-width:760px),(max-width:1100px) and (orientation:portrait)'),phone=()=>upright.matches; // the screens where the stylesheet shows the lines at the bottom
   // How much scrolling each part of the film takes: a stop gets more room than its seconds, so there is time to read
   const marks=[[0,0]];STOPS.forEach((s,i)=>{const from=marks.at(-1);if(s[2]>from[1])marks.push([from[0]+(s[2]-from[1])*21,s[2]]);marks.push([marks.at(-1)[0]+46,s[3]])});
   const all=marks.at(-1)[0],line=(v,a,b)=>{let k=1;while(k<marks.length-1&&v>marks[k][a])k++;const m=marks[k-1],n=marks[k];return m[b]+(n[b]-m[b])*clamp((v-m[a])/(n[a]-m[a]),0,1)};
@@ -165,7 +165,7 @@ if(film){
   let resting=-1,restY=0,upTo=0,sleep=0,yWas=-1,quiet=false,finger=false;
   const clips=navigator.connection?.saveData?[]:RESTS.map(r=>{
     const v=document.createElement('video');v.className='rest';v.muted=v.loop=v.playsInline=true;v.preload='none';v.tabIndex=-1;v.setAttribute('aria-hidden','true');
-    v.addEventListener('playing',()=>{if(clips[resting]===v){v.classList.add('on');restFrom=restFrom||performance.now();wake()}else v.pause()});
+    v.addEventListener('playing',()=>{if(clips[resting]===v){v.classList.add('on');restFrom=restFrom||performance.now()-rounds[resting]*(v.duration||5)*1000;wake()}else v.pause()});
     film.after(v);return v;
   });
   const fetchClip=i=>{const v=clips[i];if(v&&!v.src){v.preload='auto';v.src=`video/stops/${RESTS[i].name}${innerWidth<=760?'-small':''}.mp4`}};
@@ -177,7 +177,7 @@ if(film){
   const opens=STOPS.map((s,i)=>i?(s[0]+ROUND*i)/(LEN+ROUND*RESTS.length):0).concat(1);
   const count=()=>{
     if(!phone()){tip=filmP/last;return t/LEN}
-    RESTS.forEach((r,i)=>{if(t<r.at-.3)rounds[i]=0});
+    RESTS.forEach((r,i)=>{if(Math.abs(t-r.at)>.35)rounds[i]=0});
     const goal=t>LEN-.12&&rounds.at(-1)>.99?1:length(t);
     shownAt+=(goal-shownAt)*.14;if(Math.abs(goal-shownAt)<.0006)shownAt=goal;
     const k=Math.min(rail.length-1,opens.findLastIndex(o=>shownAt>=o)),f=(shownAt-opens[k])/(opens[k+1]-opens[k]);
@@ -208,7 +208,7 @@ if(film){
   };
   const label=()=>{const go=auto||touring();if(hold.classList.contains('is-on')===go)return;hold.classList.toggle('is-on',go);$('span',hold).textContent=go?'עצירה':'ניגון אוטומטי'};
   const stop=()=>{if(!auto)return;auto=false;upTo=0;film.pause();label();wake()};
-  const roll=()=>{film.currentTime=t;put=yAt(t);auto=true;label();film.play().then(wake).catch(()=>{quiet=true;stop()})};
+  const roll=()=>{film.currentTime=t;put=yAt(t);scrollTo(0,put);auto=true;label();film.play().then(wake).catch(e=>{if(e.name!=='AbortError')quiet=true;stop()})};
   const play=()=>{
     stopRide();if(t>LEN-.2||scrollY>cineSpan()+4){t=0;scrollTo(0,0)}
     leave();quiet=false;upTo=phone()?Math.max(0,RESTS.findIndex(r=>r.at>t+.05)):0;scrollTo(0,yAt(t));roll();
